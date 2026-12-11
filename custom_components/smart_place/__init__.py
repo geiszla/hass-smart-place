@@ -29,7 +29,6 @@ from homeassistant.helpers import (
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.event import async_call_later
-from homeassistant.helpers.typing import UNDEFINED, UndefinedType
 import probatio
 
 from .blueprint_install import install_blueprints
@@ -405,11 +404,12 @@ def _async_follow_renames(hass: HomeAssistant, entry: SmartPlaceConfigEntry, dat
         assert device.name is not None
         old_area = _suggested_area(entry, data, device.name, centre, listed.plan_id)
         new_area = _suggested_area(entry, data, listed.name, centre, listed.plan_id)
-        area_id: str | UndefinedType | None = UNDEFINED
+        _LOGGER.info("%s was renamed to %s in Smart Place", device.name, listed.name)
         if new_area != old_area and in_area(device, old_area):
             area_id = None if new_area is None else areas.async_get_or_create(new_area).id
-        _LOGGER.info("%s was renamed to %s in Smart Place", device.name, listed.name)
-        devices.async_update_device(device.id, name=listed.name, area_id=area_id)
+            devices.async_update_device(device.id, name=listed.name, area_id=area_id)
+        else:
+            devices.async_update_device(device.id, name=listed.name)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
